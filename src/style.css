@@ -1,0 +1,295 @@
+﻿* { box-sizing: border-box }
+:root {
+  font: 15px/1.4 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --ink: #000;
+  --secondary: #424242;
+  --muted: #707070;
+  --line: #dedede;
+  --soft: #f5f5f5;
+  --field: #fafafa;
+  --selected: #f0f0f0;
+  --danger: #c21c38;
+  color: var(--ink);
+  background: var(--field);
+}
+body, h1, h2, p { margin: 0 }
+button, input, textarea { color: inherit; font: inherit }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer; border: 0; background: transparent; padding: 0;
+  border-radius: 12px; transition: background-color .15s, transform .15s;
+}
+button:active:not(:disabled) { transform: scale(.97) }
+button:disabled { opacity: .35; cursor: default }
+button:focus-visible, input:focus-visible { outline: 2px solid #1877f2; outline-offset: 2px }
+svg { flex: none }
+.lucide { stroke-width: 1.8 }
+h2 { font-size: 20px; line-height: 1.25 }
+strong { font-weight: 600 }
+small, time, p, label { color: var(--muted) }
+small { display: block; font-size: 13px; margin-top: 3px }
+header, .actions, .state, .invitation small {
+  display: flex; align-items: center; gap: 10px;
+}
+header { justify-content: space-between; padding: 0 24px; min-height: 76px }
+.square, .icon { width: 40px; height: 40px; flex: none; border-radius: 50% }
+.add, .primary { background: var(--ink); color: white }
+.add:hover:not(:disabled), .primary:hover:not(:disabled) { background: #292929 }
+.primary, .secondary { font-weight: 600; padding: 0 21px; min-height: 46px; white-space: nowrap }
+.secondary { border: 1px solid #d9d9d9; background: white }
+.row:hover, .icon:hover, .secondary:hover, .choices button:hover { background: var(--soft) }
+.actions { margin-top: 28px; gap: 12px }
+
+/* 两栏共用一层边框，消息列表依靠细分隔线区分会话。 */
+#app { height: 100vh; height: 100dvh; padding: clamp(16px, 3vh, 36px) 24px }
+.shell {
+  display: grid; grid-template-columns: clamp(296px, 28vw, 344px) minmax(0, 1fr);
+  max-width: 1160px; height: 100%; margin: auto;
+  border: 1px solid #d5d5d5; border-radius: 24px; overflow: hidden; background: white;
+}
+main, aside { min-height: 0; min-width: 0; display: flex; flex-direction: column }
+aside { border-right: 1px solid var(--line) }
+.avatar, .round {
+  width: 40px; height: 40px; flex: none; display: grid; place-items: center;
+  font-size: 24px; background: var(--soft); border-radius: 50%;
+}
+.profile { font-size: 16px; font-weight: 600; gap: 10px }
+.profile svg { color: var(--muted) }
+.list-title { padding: 16px 24px; border-bottom: 1px solid var(--line) }
+.state, time, .invitation small, .chat-header small {
+  font-variant-numeric: tabular-nums;
+}
+.state, time { font-size: 12px }
+.list { flex: 1; overflow: auto; overscroll-behavior: contain }
+.row {
+  position: relative; width: 100%; gap: 12px; text-align: left;
+  padding: 16px 24px; border-radius: 0;
+}
+.row::after { content: ""; position: absolute; bottom: 0; left: 76px; right: 0; height: 1px; background: #eaeaea }
+.row[aria-current] { background: var(--selected) }
+.row:focus-visible { outline-offset: -3px }
+.summary { flex: 1; min-width: 0 }
+.summary small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px }
+.row:has(.badge) .summary small { color: var(--ink); font-weight: 500 }
+.side { align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; gap: 5px }
+.badge { background: var(--ink); color: white; font-size: 11px; line-height: 19px; min-width: 19px; padding: 0 5px; text-align: center; border-radius: 10px }
+.waiting { color: var(--secondary); border: 1px solid var(--line); background: white }
+.empty-list { text-align: center; font-size: 14px; color: #999; margin-top: 12vh }
+.empty-list p { margin-top: 8px }
+
+/* 首页与一次性号码页 */
+.center { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px; overflow: auto }
+.center > :first-child { margin-top: auto }
+.center > :last-child { margin-bottom: auto }
+.loading { height: 100%; gap: 15px }
+.welcome { padding-bottom: clamp(24px, 8vh, 92px) }
+.art { width: 148px; margin-bottom: 18px }
+h1 { font-size: 38px; line-height: 1.15; letter-spacing: -1.8px; font-weight: 800 }
+.center p { margin-top: 12px }
+.invitation { flex: 1 }
+.round { width: 56px; height: 56px }
+.code {
+  font-size: clamp(34px, 5vw, 52px); letter-spacing: .14em; text-indent: .14em;
+  margin: 24px 0; font-variant-numeric: tabular-nums; user-select: all;
+}
+.invitation small { margin-top: 18px; gap: 6px }
+
+/* 黑白气泡保留独立的已读和失败色，长文本在气泡内换行。 */
+.chat-header { justify-content: flex-start; border-bottom: 1px solid var(--line); padding: 0 16px }
+.chat-header small { margin-top: 1px }
+.trash { margin-left: auto; color: var(--secondary) }
+.trash:hover, .error, .retry { color: var(--danger) }
+.stream { overflow-y: auto; overscroll-behavior: contain; padding: 0 0 8px; flex: 1 }
+article, .composer { width: min(100% - 48px, 680px); margin-inline: auto }
+article { display: flex; flex-direction: column; align-items: flex-start; margin-block: 16px }
+article.mine { align-items: flex-end }
+.bubble {
+  padding: 10px 16px; border-radius: 21px; max-width: 80%; white-space: pre-wrap;
+  overflow-wrap: anywhere; background: var(--soft); line-height: 1.5;
+}
+.mine .bubble { background: var(--ink); color: white }
+.state { margin-top: 5px; padding: 0 5px; gap: 5px; color: var(--muted) }
+.seen { color: #07804c; stroke-width: 2.4 }
+.composer {
+  background: var(--field); border: 1px solid #d9d9d9; border-radius: 26px;
+  display: flex; gap: 12px; align-items: flex-end; margin-block: 8px 24px; padding: 6px 6px 6px 18px;
+}
+.composer:focus-within { border-color: var(--secondary) }
+.composer textarea {
+  flex: 1; min-width: 0; min-height: 38px; max-height: 132px; padding: 7px 0;
+  field-sizing: content; line-height: 24px; background: transparent; resize: none; border: none; outline: none; font-size: 16px;
+}
+.composer button { width: 38px; height: 38px }
+.composer button:disabled { background: #e4e4e4; color: #858585; opacity: 1 }
+
+/* 对话框只在选中项和主操作使用黑色实底。 */
+dialog { border: 0; color: inherit; padding: 28px; border-radius: 20px; width: min(424px, calc(100% - 32px)) }
+dialog::backdrop { background: rgb(0 0 0 / 60%) }
+.close { position: absolute; right: 16px; top: 16px }
+dialog h2 { margin-bottom: 22px }
+dialog p, label { font-size: 14px; line-height: 1.6; color: var(--secondary) }
+.full { width: 100%; padding: 18px; border-radius: 16px; gap: 14px }
+.full + .full { margin-top: 10px }
+.full svg:last-child { margin-left: auto; color: var(--muted) }
+dialog .actions button { flex: 1 }
+.choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 18px }
+.choices button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px }
+.choices [aria-pressed=true] { background: var(--ink); color: white; border-color: var(--ink); font-weight: 600 }
+.choices.avatars { grid-template-columns: repeat(6,1fr); font-size: 23px }
+.avatars [aria-pressed=true] { color: inherit; background: var(--soft); box-shadow: inset 0 0 0 1px }
+.choices.names { grid-template-columns: repeat(4,1fr); font-size: 14px }
+dialog input {
+  display: block; width: 100%; margin-top: 12px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--field); padding: 12px; font-size: 28px; font-weight: 600; text-align: center;
+  letter-spacing: .2em; text-indent: .2em; font-variant-numeric: tabular-nums;
+}
+dialog input::placeholder { color: #aaa }
+.error { padding: 10px; text-align: center; font-size: 13px }
+.danger, .danger:hover:not(:disabled) { background: var(--danger) }
+.toast { position: fixed; left: 50%; top: max(18px, env(safe-area-inset-top)); transform: translateX(-50%); padding: 10px 17px; background: #171717; border-radius: 14px; color: white; font-size: 14px; z-index: 2; width: max-content; max-width: 90%; pointer-events: none }
+
+@media (max-width: 920px), (max-height: 560px) {
+  #app { padding: 0 }
+  .shell { border-radius: 0; border: none }
+}
+@media (max-width: 720px) {
+  #app { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: white }
+  .shell { display: flex; flex-direction: column }
+  aside { border: none; flex: 1 }
+  .shell.active aside, .welcome.populated, .empty-list { display: none }
+  /* 暂无会话时，让欢迎页占用消息标题下方的剩余空间。 */
+  .shell.empty aside { display: contents }
+  .shell.empty .list { display: none }
+  main { flex: 1 }
+  header { min-height: 72px; padding-inline: 20px }
+  .list-title { padding: 8px 20px 15px }
+  .row { padding-inline: 20px }
+  .row::after { left: 72px }
+  .welcome { padding: 16px 10px 6vh }
+  .art { width: 128px }
+  h1 { font-size: 34px }
+  .center p { font-size: 14px }
+  .actions { gap: 10px }
+  .actions button { padding-inline: 16px }
+  .chat-header { min-height: 68px; padding: 0 10px; gap: 6px }
+  .chat-header .avatar { width: 36px; height: 36px; font-size: 21px }
+  article { width: calc(100% - 32px) }
+  .composer { width: calc(100% - 24px); gap: 8px; margin-block: 6px 12px; padding-left: 15px }
+  dialog { padding: 24px }
+  .choices.avatars { grid-template-columns: repeat(4, 1fr) }
+}
+@media (max-height: 560px) {
+  .art { display: none }
+  .welcome { padding-bottom: 16px }
+}
+@media (max-width: 355px) {
+  .actions button { padding-inline: 10px; gap: 5px }
+  .chat-header small { font-size: 12px }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, .chat-stage, .room-slide-enter-active, .room-slide-leave-active, .top-float { transition: none }
+  button:active:not(:disabled) { transform: none }
+}
+
+/* 设置沿用首页的黑白按钮、圆角与分隔线。 */
+.gear { margin-left: auto; color: var(--secondary) }
+.gear[aria-pressed=true] { background: var(--selected); color: var(--ink) }
+.gear + .trash { margin-left: 0 }
+.settings-header { padding: 0 16px 0 24px }
+.settings-header > .icon:first-child { margin-left: -8px }
+.settings-pane-title { font-size: 18px }
+.pane-close { margin-left: auto; color: var(--secondary) }
+.settings-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 12px 0 32px }
+.settings-content { width: min(100% - 48px, 560px); margin-inline: auto }
+.chat-header > div { min-width: 0 }
+.chat-header small { overflow-wrap: anywhere }
+dialog { max-height: calc(100dvh - 32px); overscroll-behavior: contain }
+dialog h2 { padding-right: 32px }
+.settings-title, .section-label, .setting-row, .pack-banner { display: flex; align-items: center; gap: 8px }
+.settings-title .icon { margin: -8px 0 -8px -11px }
+.setting-row { justify-content: space-between; width: 100%; min-height: 54px; border-radius: 0; border-bottom: 1px solid #ededed; color: var(--ink); font-size: 14px; text-align: left }
+.setting-row[aria-pressed=true] { font-weight: 600 }
+.section-label { margin: 24px 0 2px; font-size: 13px; color: var(--muted) }
+.first-section { margin-top: 8px }
+select { cursor: pointer; font: inherit; color: var(--secondary); border: 0; border-radius: 9px; background: var(--soft); padding: 7px 8px; max-width: 58%; text-overflow: ellipsis }
+.switch { width: 40px; height: 23px; border-radius: 14px; background: #ddd; padding: 3px; flex: none }
+.switch::after { content: ""; display: block; width: 17px; height: 17px; background: white; border-radius: 50%; box-shadow: 0 1px 3px #0002 }
+[aria-checked=true] .switch { background: var(--ink) }
+[aria-checked=true] .switch::after { margin-left: auto }
+.pack { border-bottom: 1px solid var(--line); padding: 12px 0 }
+.pack .setting-row { border: none; min-height: 40px }
+.pack .setting-row > div { flex: 1 }
+.pack details { color: var(--muted); font-size: 12px; margin-top: 5px }
+.pack summary { cursor: pointer }
+.pack-action { display: inline-flex; align-items: center; text-decoration: none; color: inherit; flex: none; font-size: 13px; font-weight: 600; border-radius: 16px; background: var(--soft); padding: 7px 11px; gap: 5px; transition: background-color .15s }
+.pack-action:focus-visible { outline: 2px solid #1877f2; outline-offset: 2px }
+.info-item .setting-row { gap: 10px }
+.info-meta { flex: 1; min-width: 0 }
+.info-value { overflow-wrap: anywhere; user-select: all }
+.pack .setting-row > .info-actions { display: flex; align-items: center; gap: 4px; flex: none }
+.info-actions .icon { width: 36px; height: 36px }
+.inline-confirm { margin-top: 10px; padding: 12px; background: var(--field); border-radius: 12px }
+.inline-confirm .actions { margin-top: 10px }
+dialog .actions button { white-space: normal; line-height: 1.25; min-width: 0; padding-block: 8px }
+.incoming { -webkit-touch-callout: none }
+.translation-badge { display: inline-flex; vertical-align: 1px; margin-left: 6px; padding: 1px 4px; font-size: 11px; font-weight: 600; color: #444; line-height: 15px; background: #e3e3e3; border-radius: 5px }
+.state .toggle { font-size: 12px; margin-left: 4px; color: var(--secondary) }
+.state .toggle:disabled { opacity: 1; color: var(--muted) }
+.more { width: 26px; min-height: 24px; margin-block: -4px }
+.more:hover, .pack-action:hover { background: var(--selected) }
+.pack-banner { background: var(--field); padding: 9px 16px; justify-content: center; font-size: 13px; color: var(--secondary) }
+.pack-banner button { font-weight: 600; text-decoration: underline; text-underline-offset: 3px }
+/* 会话设置 0.3s 推拉滑入卡片，占满聊天界面 */
+.chat-main { position: relative; overflow: hidden }
+.chat-stage { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; transition: transform .3s ease }
+.chat-main.room-open > .chat-stage { transform: translateX(-18%) }
+.room-settings-card {
+  position: absolute; inset: 0; z-index: 4; background: white;
+  display: flex; flex-direction: column;
+  box-shadow: -8px 0 24px rgb(0 0 0 / 6%);
+}
+.room-slide-enter-active, .room-slide-leave-active { transition: transform .3s ease }
+.room-slide-leave-active { pointer-events: none }
+.room-slide-enter-from, .room-slide-leave-to { transform: translateX(100%) }
+/* 消息右键/长按跟随式小悬浮菜单 */
+.context-menu {
+  position: fixed; z-index: 30; min-width: 108px; padding: 4px;
+  background: white; border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  display: flex; flex-direction: column; gap: 2px;
+}
+.context-menu button {
+  width: 100%; justify-content: flex-start; padding: 8px 14px;
+  min-height: 36px; border-radius: 8px; font-size: 14px;
+}
+.context-menu button:hover { background: var(--soft) }
+/* 未下载语言包顶端不灰屏悬浮条：展示 3s 后 0.5s 渐隐消失 */
+.top-float {
+  position: fixed; left: 50%; top: max(16px, env(safe-area-inset-top));
+  transform: translateX(-50%); z-index: 25;
+  width: min(440px, calc(100% - 24px)); padding: 11px 12px 11px 16px;
+  background: white; border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 12%);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  opacity: 1; transition: opacity .5s ease, transform .5s ease;
+}
+.top-float.fading { opacity: 0; transform: translate(-50%, -8px); pointer-events: none }
+.top-float-info { flex: 1; min-width: 0 }
+.top-float-info strong { display: block; font-size: 14px }
+.top-float-info small { margin-top: 2px; overflow-wrap: anywhere }
+.top-float-actions { display: flex; align-items: center; gap: 4px; flex: none }
+.top-float-btn { min-height: 34px; padding: 0 13px; border-radius: 10px; font-size: 13px }
+.top-float-close { width: 32px; height: 32px }
+@media (max-width: 400px) {
+  .chat-header { gap: 3px; padding: 6px }
+  .chat-header small { font-size: 11px }
+  .chat-header .icon { width: 36px }
+  .chat-header .avatar { margin-right: 4px }
+  .setting-row { gap: 5px }
+  dialog .actions button { padding-inline: 8px }
+  .welcome .actions { flex-wrap: wrap; justify-content: center }
+}
+@media (pointer: coarse) {
+  .more { min-width: 34px; min-height: 32px }
+  .toggle { min-height: 32px; margin-block: -4px }
+}

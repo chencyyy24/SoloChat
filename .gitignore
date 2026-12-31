@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.venv/
+.local/
+output/
+__pycache__/
+.pytest_cache/
+.playwright-cli/
+
+dist-local/
+dist-sakura/
+models/
